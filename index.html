@@ -4,8 +4,86 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Main</title>
+    <style>
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 150px);
+            gap: 12px;
+            max-width: 960px;
+            margin: 24px auto;
+            padding: 0 12px;
+        }
+
+        .grid-item {
+            background: #f7f7f7;
+            border: 1px solid #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: #333;
+        }
+
+        .play-btn {
+            width: 100%;
+            height: 100%;
+            border: 0;
+            background: transparent;
+            font-weight: 600;
+            font-size: 1.2rem;
+            color: inherit;
+            cursor: pointer;
+        }
+
+        .play-btn:hover {
+            background: rgba(0,0,0,0.04);
+        }
+    </style>
 </head>
 <body>
+   <div class="container" aria-label="Main content" role="main" 
+        style="max-width: 960px; margin: 0 auto; padding: 24px; ">
     <h1>Hello World</h1>
+    <div class="grid" aria-label="3 by 3 grid">
+        <div class="grid-item"><button class="play-btn" data-freq="261.63" aria-label="Play tone 1">1</button></div>
+        <div class="grid-item"><button class="play-btn" data-freq="293.66" aria-label="Play tone 2">2</button></div>
+        <div class="grid-item"><button class="play-btn" data-freq="329.63" aria-label="Play tone 3">3</button></div>
+        <div class="grid-item"><button class="play-btn" data-freq="349.23" aria-label="Play tone 4">4</button></div>
+        <div class="grid-item"><button class="play-btn" data-freq="392.00" aria-label="Play tone 5">5</button></div>
+        <div class="grid-item"><button class="play-btn" data-freq="440.00" aria-label="Play tone 6">6</button></div>
+        <div class="grid-item"><button class="play-btn" data-freq="493.88" aria-label="Play tone 7">7</button></div>
+        <div class="grid-item"><button class="play-btn" data-freq="523.25" aria-label="Play tone 8">8</button></div>
+        <div class="grid-item"><button class="play-btn" data-freq="587.33" aria-label="Play tone 9">9</button></div>
+    </div>
+    <script>
+        (function(){
+            function playTone(freq, duration = 0.5) {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                const ac = new AudioCtx();
+                const o = ac.createOscillator();
+                const g = ac.createGain();
+                o.type = 'sine';
+                o.frequency.value = freq;
+                g.gain.setValueAtTime(0.0001, ac.currentTime);
+                o.connect(g);
+                g.connect(ac.destination);
+                o.start();
+                g.gain.exponentialRampToValueAtTime(0.5, ac.currentTime + 0.01);
+                g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + duration);
+                setTimeout(() => { try{ o.stop(); ac.close(); } catch(e){} }, duration * 1000 + 100);
+            }
+
+            document.querySelectorAll('.play-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const f = parseFloat(btn.dataset.freq) || 440;
+                    playTone(f, 0.5);
+                });
+            });
+            window.playTone = playTone;
+        })();
+    </script>
+</div>
 </body>
 </html>
