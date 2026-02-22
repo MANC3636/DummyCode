@@ -79,6 +79,9 @@
                 btn.addEventListener('click', (e) => {
                     const f = parseFloat(btn.dataset.freq) || 440;
                     playTone(f, 0.5);
+                   /*  AnimationFrame.request(() => {
+                        btn.classList.add('active');
+                        setTimeout(() => btn.classList.remove('active'), 200); */
                 });
             });
             window.playTone = playTone;
